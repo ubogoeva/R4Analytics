@@ -231,9 +231,10 @@
 <li><p>Индустрия: виды аналитики</p></li>
 <li><p>Место R в них</p></li>
 <li><p>Инструменты аналитиков данных</p></li>
-<li><p>Применение R в конкретных задачах</p></li>
+<li><p><strong>A/B-тесты в R: от гипотезы до решения</strong></p></li>
+<li><p>R в повседневной работе аналитика</p></li>
 <li><p>Рекомендуемая литература</p></li>
-</ul></section><section id="что-могут-иметь-ввиду-под-словом-аналитика" class="slide level2"><h2>Что могут иметь ввиду под словом “аналитика”</h2>
+</ul></section><section id="что-могут-иметь-в-виду-под-словом-аналитика" class="slide level2"><h2>Что могут иметь в виду под словом “аналитика”</h2>
 <ul>
 <li><p>Аналитика данных</p></li>
 <li><p>Продуктовая аналитика</p></li>
@@ -242,7 +243,7 @@
 <li><p>Веб-аналитика</p></li>
 <li><p>Системная аналитика</p></li>
 <li><p>Бизнес аналитика</p></li>
-</ul></section><section id="что-могут-иметь-ввиду-под-словом-аналитика-1" class="slide level2"><h2>Что могут иметь ввиду под словом “аналитика”</h2>
+</ul></section><section id="что-могут-иметь-в-виду-под-словом-аналитика-1" class="slide level2"><h2>Что могут иметь в виду под словом “аналитика”</h2>
 <ul>
 <li><p>Аналитика данных</p></li>
 <li><p>Продуктовая аналитика (развитие продукта, проведение A/B тестов, продуктовые метрики)</p></li>
@@ -319,6 +320,7 @@
 <li><p>Написание приложений API, которые обеспечивают выгрузку данных на другие машины.</p></li>
 <li><p>Git (есть интеграция Git с RStudio).</p></li>
 <li><p>Подготовка ad hoc визуализаций (<code>ggplot2</code> наше все).</p></li>
+<li><p>Анализ A/B-тестов: для базового анализа хватает встроенных функций R.</p></li>
 </ul>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
@@ -333,7 +335,348 @@
 </div>
 </div>
 </div>
-</section><section id="рекомендации-как-писать-код-в-enterprize-стиле" class="slide level2"><h2>Рекомендации, как писать код в enterprize-стиле</h2>
+</section><section><section id="ab-тесты-в-r" class="title-slide slide level1 inverse center" data-background-color="#93edea"><h1>A/B-тесты в R</h1>
+
+</section><section id="зачем-нужны-эксперименты" class="slide level2"><h2>Зачем нужны эксперименты</h2>
+<ul>
+<li><p>Корреляция ≠ причинность: пользователи, которые пользуются фичей, могут отличаться от остальных и без неё</p></li>
+<li><p>Рандомизация уравнивает группы сразу по всем факторам, известным и неизвестным</p></li>
+<li><p>Поэтому контролируемый эксперимент — золотой стандарт для выводов о причинности, и в медицине, и в продукте</p></li>
+</ul></section><section id="ab-тест-это-рки-только-в-продукте" class="slide level2 smaller"><h2>A/B-тест — это РКИ, только в продукте</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 43%">
+<col style="width: 56%">
+</colgroup>
+<thead><tr class="header">
+<th>Клинические исследования</th>
+<th>A/B-тесты</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Рандомизация пациентов по группам</td>
+<td>Рандомизация пользователей по группам</td>
+</tr>
+<tr class="even">
+<td>Первичная конечная точка</td>
+<td>Целевая метрика</td>
+</tr>
+<tr class="odd">
+<td>Расчёт размера выборки в протоколе</td>
+<td>MDE и размер выборки до старта теста</td>
+</tr>
+<tr class="even">
+<td>Промежуточный анализ с поправкой</td>
+<td>Подглядывание (нельзя) или sequential testing</td>
+</tr>
+<tr class="odd">
+<td>ANCOVA с исходным уровнем</td>
+<td>CUPED</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Почти всё из курса статистики переносится напрямую. История вопроса — в <a href="https://ubogoeva.github.io/R4Analytics/posts/history_of_AB_testing.html">посте в блоге</a>.</p>
+</div>
+</div>
+</div>
+</section><section id="словарь" class="slide level2 smaller"><h2>Словарь</h2>
+<ul>
+<li><p><strong>Варианты</strong>: контроль (A) — текущая версия, тест (B) — версия с изменением</p></li>
+<li><p><strong>Единица рандомизации</strong>: чаще всего пользователь. Один пользователь всё время видит один и тот же вариант</p></li>
+<li><p><strong>Целевая метрика (OEC, overall evaluation criterion)</strong>: ради её изменения и делаем фичу. Выбираем до старта</p></li>
+<li><p><strong>Заградительные метрики</strong>: то, что нельзя сломать (скорость загрузки, ошибки, отписки)</p></li>
+<li><p><strong>Метрики доверия</strong>: проверяют, что сам эксперимент проведён корректно, например соотношение размеров групп</p></li>
+</ul></section><section id="когда-ab-тест-возможен" class="slide level2"><h2>Когда A/B-тест возможен</h2>
+<ul>
+<li><p>Есть единицы, которые можно случайно распределить по группам</p></li>
+<li><p>Их много: тысячи, а лучше десятки тысяч</p></li>
+<li><p>Договорились о целевой метрике, и её можно измерить за разумное время</p></li>
+<li><p>Изменение легко внести и легко откатить</p></li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Если чего-то из этого нет, остаются квазиэксперименты (Diff-in-Diff и другие). Это отдельная тема.</p>
+</div>
+</div>
+</div>
+</section><section id="сквозной-пример" class="slide level2 smaller"><h2>Сквозной пример</h2>
+<p>Интернет-магазин хочет добавить на страницу оплаты поле «Промокод». Опасение: увидев поле, часть пользователей уйдёт искать промокоды и не вернётся.</p>
+<ul>
+<li><p><strong>Гипотеза</strong>: поле промокода снижает выручку</p></li>
+<li><p><strong>Кого включаем в тест</strong>: только пользователей, дошедших до страницы оплаты, ведь изменение видят только они</p></li>
+<li><p><strong>Целевая метрика</strong>: выручка на пользователя, где делим на всех пользователей группы, а не только на купивших</p></li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>Почему не на покупателя? Если поле отпугнёт часть покупателей, средний чек оставшихся может даже вырасти, и метрика покажет «рост», хотя денег стало меньше.</p>
+</div>
+</div>
+</div>
+
+<aside><div>
+<p>Пример по мотивам главы 2 книги Kohavi, Tang, Xu «Trustworthy Online Controlled Experiments».</p>
+</div></aside></section><section id="дизайн-теста-до-старта" class="slide level2"><h2>Дизайн теста — до старта</h2>
+<ul>
+<li><p><strong>Уровень значимости</strong> α = 0.05: допустимая доля ложноположительных выводов</p></li>
+<li><p><strong>Мощность</strong> 80%: вероятность заметить эффект, если он действительно есть</p></li>
+<li><p><strong>MDE</strong> (minimum detectable effect): минимальный эффект, который важен бизнесу. Пусть 5% выручки на пользователя</p></li>
+<li><p><strong>Длительность</strong>: целое число недель, чтобы учесть недельную сезонность, но не меньше недели</p></li>
+</ul></section><section id="размер-выборки-в-r" class="slide level2 smaller"><h2>Размер выборки в R</h2>
+<p>Дисперсию метрики берём из исторических данных:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb1-2"><a aria-label="2"></a>history <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-3"><a aria-label="3"></a>  <span class="at">bought =</span> <span class="fu">rbinom</span>(<span class="fl">1e5</span>, <span class="dv">1</span>, <span class="fl">0.10</span>),</span>
+<span id="cb1-4"><a aria-label="4"></a>  <span class="at">revenue =</span> bought <span class="sc">*</span> <span class="fu">rlnorm</span>(<span class="fl">1e5</span>, <span class="at">meanlog =</span> <span class="fl">3.2</span>, <span class="at">sdlog =</span> <span class="fl">0.6</span>)</span>
+<span id="cb1-5"><a aria-label="5"></a>)</span>
+<span id="cb1-6"><a aria-label="6"></a>sigma <span class="ot">&lt;-</span> <span class="fu">sd</span>(history<span class="sc">$</span>revenue)</span>
+<span id="cb1-7"><a aria-label="7"></a>delta <span class="ot">&lt;-</span> <span class="fl">0.05</span> <span class="sc">*</span> <span class="fu">mean</span>(history<span class="sc">$</span>revenue)  <span class="co"># MDE = 5%</span></span>
+<span id="cb1-8"><a aria-label="8"></a></span>
+<span id="cb1-9"><a aria-label="9"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> delta, <span class="at">sd =</span> sigma, <span class="at">power =</span> <span class="fl">0.8</span>)<span class="sc">$</span>n</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 83723.56</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a><span class="dv">16</span> <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> delta<span class="sc">^</span><span class="dv">2</span>  <span class="co"># правило большого пальца из Кохави</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 85334.57</code></pre>
+</div>
+</div>
+</section><section id="сколько-длится-тест" class="slide level2 smaller"><h2>Сколько длится тест</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a>n_per_group <span class="ot">&lt;-</span> <span class="dv">16</span> <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> delta<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb5-2"><a aria-label="2"></a>traffic_per_day <span class="ot">&lt;-</span> <span class="dv">13000</span>  <span class="co"># пользователей на странице оплаты</span></span>
+<span id="cb5-3"><a aria-label="3"></a></span>
+<span id="cb5-4"><a aria-label="4"></a>days <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> n_per_group <span class="sc">/</span> traffic_per_day</span>
+<span id="cb5-5"><a aria-label="5"></a>days</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 13.1284</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a><span class="fu">ceiling</span>(days <span class="sc">/</span> <span class="dv">7</span>) <span class="sc">*</span> <span class="dv">7</span>  <span class="co"># округляем до полных недель</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 14</code></pre>
+</div>
+</div>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Important</strong></p>
+</div>
+<div class="callout-content">
+<p>Размер выборки и длительность фиксируем <strong>до</strong> старта и не меняем по ходу теста. Подробнее про расчёт — в <a href="https://t.me/stats_for_science/191">посте</a>.</p>
+</div>
+</div>
+</div>
+</section><section id="данные-эксперимента" class="slide level2 smaller"><h2>Данные эксперимента</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb9-2"><a aria-label="2"></a>n <span class="ot">&lt;-</span> <span class="dv">14</span> <span class="sc">*</span> traffic_per_day  <span class="co"># две недели теста</span></span>
+<span id="cb9-3"><a aria-label="3"></a>ab <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb9-4"><a aria-label="4"></a>  <span class="at">group =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb9-5"><a aria-label="5"></a>  <span class="at">bought =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">if_else</span>(group <span class="sc">==</span> <span class="st">"B"</span>, <span class="fl">0.094</span>, <span class="fl">0.10</span>)),</span>
+<span id="cb9-6"><a aria-label="6"></a>  <span class="at">revenue =</span> bought <span class="sc">*</span> <span class="fu">rlnorm</span>(n, <span class="at">meanlog =</span> <span class="fl">3.2</span>, <span class="at">sdlog =</span> <span class="fl">0.6</span>)</span>
+<span id="cb9-7"><a aria-label="7"></a>)</span>
+<span id="cb9-8"><a aria-label="8"></a>ab <span class="sc">|&gt;</span> <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a aria-label="9"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">conv =</span> <span class="fu">mean</span>(bought), <span class="at">rpu =</span> <span class="fu">mean</span>(revenue))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 4
+  group     n   conv   rpu
+  &lt;chr&gt; &lt;int&gt;  &lt;dbl&gt; &lt;dbl&gt;
+1 A     91153 0.0995  2.90
+2 B     90847 0.0932  2.76</code></pre>
+</div>
+</div>
+<p>В группе B покупают чуть реже. <code>rpu</code> — выручка на пользователя.</p>
+</section><section id="шаг-1.-можно-ли-доверять-тесту" class="slide level2 smaller"><h2>Шаг 1. Можно ли доверять тесту?</h2>
+<p>Проверяем метрику доверия — соотношение групп (SRM, sample ratio mismatch):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-label="1"></a><span class="fu">table</span>(ab<span class="sc">$</span>group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    A     B 
+91153 90847 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-label="1"></a><span class="fu">chisq.test</span>(<span class="fu">table</span>(ab<span class="sc">$</span>group), <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))<span class="sc">$</span>p.value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.4732044</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Планировали 50/50 и получили 50/50: всё хорошо</p></li>
+<li><p>Если p-value очень маленькое (берут строгий порог, например 0.001), результатам верить нельзя. Ищем причину: баги логирования, боты, редиректы</p></li>
+<li><p>Ещё одна проверка доверия — <strong>A/A-тесты</strong>: запускаем систему без изменений и убеждаемся, что «значимых» результатов около 5%</p></li>
+</ul></section><section id="шаг-2.-анализ-целевой-метрики" class="slide level2 smaller"><h2>Шаг 2. Анализ целевой метрики</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-label="1"></a>rev_a <span class="ot">&lt;-</span> ab<span class="sc">$</span>revenue[ab<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"A"</span>]</span>
+<span id="cb15-2"><a aria-label="2"></a>rev_b <span class="ot">&lt;-</span> ab<span class="sc">$</span>revenue[ab<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"B"</span>]</span>
+<span id="cb15-3"><a aria-label="3"></a></span>
+<span id="cb15-4"><a aria-label="4"></a>res <span class="ot">&lt;-</span> <span class="fu">t.test</span>(rev_b, rev_a)  <span class="co"># тест Велча, разница B − A</span></span>
+<span id="cb15-5"><a aria-label="5"></a>res<span class="sc">$</span>p.value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.004757505</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-label="1"></a><span class="co"># эффект и 95% ДИ в процентах от контроля</span></span>
+<span id="cb17-2"><a aria-label="2"></a>d <span class="ot">&lt;-</span> <span class="fu">mean</span>(rev_b) <span class="sc">-</span> <span class="fu">mean</span>(rev_a)</span>
+<span id="cb17-3"><a aria-label="3"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="at">effect =</span> d, <span class="at">low =</span> res<span class="sc">$</span>conf.int[<span class="dv">1</span>],</span>
+<span id="cb17-4"><a aria-label="4"></a>              <span class="at">high =</span> res<span class="sc">$</span>conf.int[<span class="dv">2</span>]) <span class="sc">/</span> <span class="fu">mean</span>(rev_a), <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>effect    low   high 
+  -4.8   -8.2   -1.5 </code></pre>
+</div>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>В R <code><a href="https://rdrr.io/r/stats/t.test.html">t.test()</a></code> по умолчанию — тест Велча. Почему это правильный выбор — в <a href="https://ubogoeva.github.io/R4Analytics/posts/welch_test.html">посте про тест Велча</a>.</p>
+</div>
+</div>
+</div>
+</section><section id="а-что-с-конверсией" class="slide level2 smaller"><h2>А что с конверсией?</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a aria-label="1"></a>conv <span class="ot">&lt;-</span> ab <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a aria-label="2"></a>  <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">x =</span> <span class="fu">sum</span>(bought), <span class="at">n =</span> <span class="fu">n</span>())</span>
+<span id="cb19-4"><a aria-label="4"></a></span>
+<span id="cb19-5"><a aria-label="5"></a><span class="fu">prop.test</span>(conv<span class="sc">$</span>x, conv<span class="sc">$</span>n, <span class="at">correct =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-6"><a aria-label="6"></a>  broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-7"><a aria-label="7"></a>  <span class="fu">select</span>(estimate1, estimate2, p.value, conf.low, conf.high)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 5
+  estimate1 estimate2    p.value conf.low conf.high
+      &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1    0.0995    0.0932 0.00000483  0.00361   0.00904</code></pre>
+</div>
+</div>
+<ul>
+<li><p><code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code> с <code>correct = FALSE</code> — классический z-тест пропорций</p></li>
+<li><p>Здесь разница считается как A − B</p></li>
+<li><p>Конверсия объясняет, <strong>почему</strong> упала выручка, но решение принимаем по целевой метрике</p></li>
+</ul></section><section id="шаг-3.-статистическая-и-практическая-значимость" class="slide level2"><h2>Шаг 3. Статистическая и практическая значимость</h2>
+
+<img data-src="R_in_industry_files/figure-revealjs/unnamed-chunk-8-1.png" width="3300" class="r-stretch"></section><section id="решение-по-примеру" class="slide level2"><h2>Решение по примеру</h2>
+<ul>
+<li><p>SRM нет, тесту можно доверять</p></li>
+<li><p>Выручка на пользователя в тесте ниже, и весь доверительный интервал лежит за границей практической значимости</p></li>
+<li><p>Поле промокода не добавляем, гипотеза подтвердилась</p></li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>Порог практической значимости, как и MDE, задаёт бизнес, а не статистика. И задаёт заранее.</p>
+</div>
+</div>
+</div>
+</section><section id="типичные-ловушки" class="slide level2 smaller"><h2>Типичные ловушки</h2>
+<ul>
+<li><p><strong>Подглядывание</strong>: смотрим на p-value каждый день и останавливаемся на первом «прокрасе» (подробнее на следующих слайдах)</p></li>
+<li><p><strong>Множественные сравнения</strong>: проверили 20 метрик, одна «прокрасилась» случайно. Подробнее — в <a href="https://ubogoeva.github.io/R4Analytics/posts/multiple_testing.html">посте про поправки</a></p></li>
+<li><p><strong>Эффекты новизны и привыкания</strong>: в первые дни пользователи кликают на новое из любопытства, поэтому смотрим на динамику эффекта</p></li>
+<li><p><strong>Разные единицы</strong>: рандомизировали по пользователям, значит и анализируем по пользователям, а не по сессиям</p></li>
+<li><p><strong>Закон Твимена</strong>: если результат выглядит слишком хорошо, скорее всего это ошибка в данных. Сначала ищем баг, потом празднуем</p></li>
+</ul></section><section id="почему-нельзя-подглядывать" class="slide level2 smaller"><h2>Почему нельзя подглядывать</h2>
+<p>Симулируем A/A-тесты (эффекта нет) и смотрим p-value каждый день:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a aria-label="1"></a>peek_once <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">days =</span> <span class="dv">14</span>, <span class="at">n_day =</span> <span class="dv">300</span>) {</span>
+<span id="cb21-2"><a aria-label="2"></a>  a <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(days <span class="sc">*</span> n_day)</span>
+<span id="cb21-3"><a aria-label="3"></a>  b <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(days <span class="sc">*</span> n_day)</span>
+<span id="cb21-4"><a aria-label="4"></a>  p <span class="ot">&lt;-</span> <span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span>days, \(d) {</span>
+<span id="cb21-5"><a aria-label="5"></a>    idx <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>(d <span class="sc">*</span> n_day)</span>
+<span id="cb21-6"><a aria-label="6"></a>    <span class="fu">t.test</span>(a[idx], b[idx])<span class="sc">$</span>p.value</span>
+<span id="cb21-7"><a aria-label="7"></a>  })</span>
+<span id="cb21-8"><a aria-label="8"></a>  <span class="fu">c</span>(<span class="at">peeking =</span> <span class="fu">any</span>(p <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="at">final =</span> p[days] <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb21-9"><a aria-label="9"></a>}</span>
+<span id="cb21-10"><a aria-label="10"></a></span>
+<span id="cb21-11"><a aria-label="11"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb21-12"><a aria-label="12"></a><span class="fu">rowMeans</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">peek_once</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>peeking   final 
+  0.199   0.045 </code></pre>
+</div>
+</div>
+<p>Проверяя тест каждый день, получаем около 20% ложных «прокрасов» вместо заявленных 5%.</p>
+</section><section id="как-это-выглядит" class="slide level2"><h2>Как это выглядит</h2>
+
+<img data-src="R_in_industry_files/figure-revealjs/unnamed-chunk-10-1.png" width="3000" class="r-stretch"><div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Tip</strong></p>
+</div>
+<div class="callout-content">
+<p>Хочется смотреть каждый день — нужен sequential testing, заложенный в дизайн. Про ловушку подглядывания — <a href="https://t.me/stats_for_science/235">пост в канале</a>.</p>
+</div>
+</div>
+</div>
+</section><section id="куда-двигаться-дальше" class="slide level2"><h2>Куда двигаться дальше</h2>
+<ul>
+<li><p><strong>Снижение дисперсии</strong>: CUPED — это ANCOVA с исходным уровнем метрики. Разбор с кодом — в гайде <a href="https://ubogoeva.github.io/R4Analytics/posts/cuped_ancova.html">CUPED на практике</a></p></li>
+<li><p><strong>Ratio-метрики</strong> (средний чек, CTR) и дельта-метод</p></li>
+<li><p><strong>Последовательное тестирование</strong>, если всё-таки нужно смотреть на тест по ходу</p></li>
+<li><p><strong>Квазиэксперименты</strong>, когда рандомизация невозможна</p></li>
+</ul></section><section id="ab-в-r-итог" class="slide level2 smaller"><h2>A/B в R: итог</h2>
+<ol type="1">
+<li><p><strong>До старта</strong>: гипотеза, целевая метрика, MDE — договариваемся заранее</p></li>
+<li><p><strong>Размер выборки и длительность</strong>: <code><a href="https://rdrr.io/r/stats/power.t.test.html">power.t.test()</a></code> или 16σ²/δ², округляем до полных недель</p></li>
+<li><p><strong>Проверки доверия</strong>: SRM через <code><a href="https://rdrr.io/r/stats/chisq.test.html">chisq.test()</a></code>, A/A-тесты</p></li>
+<li><p><strong>Анализ</strong>: <code><a href="https://rdrr.io/r/stats/t.test.html">t.test()</a></code>, <code><a href="https://rdrr.io/r/stats/prop.test.html">prop.test()</a></code>, эффект с доверительным интервалом</p></li>
+<li><p><strong>Решение</strong>: учитываем и статистическую, и практическую значимость</p></li>
+<li><p><strong>Не подглядываем</strong> и помним про множественные сравнения</p></li>
+</ol>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Всё это — базовый R плюс tidyverse. Главная книга по теме — <a href="https://experimentguide.com/">Trustworthy Online Controlled Experiments</a> (Kohavi, Tang, Xu).</p>
+</div>
+</div>
+</div>
+</section></section><section><section id="r-в-повседневной-работе-аналитика" class="title-slide slide level1 inverse center" data-background-color="#93edea"><h1>R в повседневной работе аналитика</h1>
+
+</section><section id="рекомендации-как-писать-код-в-enterprise-стиле" class="slide level2"><h2>Рекомендации, как писать код в enterprise-стиле</h2>
 <ul>
 <li><p>Разбивать тяжелые данные на чанки, чтобы уменьшить загрузку на БД, а также помещаться в оперативную память.</p></li>
 <li><p>Во внутреннем представлении все названия колонок на латинице.</p></li>
@@ -343,19 +686,19 @@
 <li><p>Избегать хардкода как только можно.</p></li>
 <li><p>Договориться в команде о соблюдении определенного code-style (мы используем <code>tidyverse</code> code style).</p></li>
 </ul></section><section id="пример-конфиг-файла" class="slide level2"><h2>Пример конфиг-файла</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource yaml number-lines code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a aria-label="1"></a><span class="fu">bd_get</span><span class="kw">:</span></span>
-<span id="cb1-2"><a aria-label="2"></a><span class="at">  </span><span class="fu">hostname</span><span class="kw">:</span><span class="at"> hostname</span></span>
-<span id="cb1-3"><a aria-label="3"></a><span class="at">  </span><span class="fu">port</span><span class="kw">:</span><span class="at"> port</span></span>
-<span id="cb1-4"><a aria-label="4"></a><span class="at">  </span><span class="fu">bd_name</span><span class="kw">:</span><span class="at"> bd_name</span></span>
-<span id="cb1-5"><a aria-label="5"></a><span class="at">  </span><span class="fu">table_name</span><span class="kw">:</span><span class="at"> table_name</span></span>
-<span id="cb1-6"><a aria-label="6"></a><span class="fu">bd_set</span><span class="kw">:</span></span>
-<span id="cb1-7"><a aria-label="7"></a><span class="at">  </span><span class="fu">hostname</span><span class="kw">:</span><span class="at"> hostname</span></span>
-<span id="cb1-8"><a aria-label="8"></a><span class="at">  </span><span class="fu">port</span><span class="kw">:</span><span class="at"> port</span></span>
-<span id="cb1-9"><a aria-label="9"></a><span class="at">  </span><span class="fu">bd_name</span><span class="kw">:</span><span class="at"> bd_name_export</span></span>
-<span id="cb1-10"><a aria-label="10"></a><span class="at">  </span><span class="fu">table_name</span><span class="kw">:</span><span class="at"> table_name_export</span></span>
-<span id="cb1-11"><a aria-label="11"></a><span class="fu">params</span><span class="kw">:</span></span>
-<span id="cb1-12"><a aria-label="12"></a><span class="at">  </span><span class="fu">table_raw_cols</span><span class="kw">:</span><span class="at"> !expr() c('colname1', 'colname2', 'colname3')</span></span>
-<span id="cb1-13"><a aria-label="13"></a><span class="at">  </span><span class="fu">table_export_cols</span><span class="kw">:</span><span class="at"> !expr() c('colname_export1', 'colname_export2', 'colname_export3')</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource yaml number-lines code-with-copy"><code class="sourceCode yaml"><span id="cb23-1"><a aria-label="1"></a><span class="fu">bd_get</span><span class="kw">:</span></span>
+<span id="cb23-2"><a aria-label="2"></a><span class="at">  </span><span class="fu">hostname</span><span class="kw">:</span><span class="at"> hostname</span></span>
+<span id="cb23-3"><a aria-label="3"></a><span class="at">  </span><span class="fu">port</span><span class="kw">:</span><span class="at"> port</span></span>
+<span id="cb23-4"><a aria-label="4"></a><span class="at">  </span><span class="fu">bd_name</span><span class="kw">:</span><span class="at"> bd_name</span></span>
+<span id="cb23-5"><a aria-label="5"></a><span class="at">  </span><span class="fu">table_name</span><span class="kw">:</span><span class="at"> table_name</span></span>
+<span id="cb23-6"><a aria-label="6"></a><span class="fu">bd_set</span><span class="kw">:</span></span>
+<span id="cb23-7"><a aria-label="7"></a><span class="at">  </span><span class="fu">hostname</span><span class="kw">:</span><span class="at"> hostname</span></span>
+<span id="cb23-8"><a aria-label="8"></a><span class="at">  </span><span class="fu">port</span><span class="kw">:</span><span class="at"> port</span></span>
+<span id="cb23-9"><a aria-label="9"></a><span class="at">  </span><span class="fu">bd_name</span><span class="kw">:</span><span class="at"> bd_name_export</span></span>
+<span id="cb23-10"><a aria-label="10"></a><span class="at">  </span><span class="fu">table_name</span><span class="kw">:</span><span class="at"> table_name_export</span></span>
+<span id="cb23-11"><a aria-label="11"></a><span class="fu">params</span><span class="kw">:</span></span>
+<span id="cb23-12"><a aria-label="12"></a><span class="at">  </span><span class="fu">table_raw_cols</span><span class="kw">:</span><span class="at"> !expr() c('colname1', 'colname2', 'colname3')</span></span>
+<span id="cb23-13"><a aria-label="13"></a><span class="at">  </span><span class="fu">table_export_cols</span><span class="kw">:</span><span class="at"> !expr() c('colname_export1', 'colname_export2', 'colname_export3')</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Последнее нужно, чтобы прописать определенный порядок колонок.</p>
 </section><section id="etl-пайплайны" class="slide level2"><h2>ETL-пайплайны</h2>
 <p>ETL - <strong>E</strong>xtract, <strong>T</strong>ransform, <strong>L</strong>oad</p>
@@ -366,8 +709,8 @@
 <p>Кассовый лог - 7 ТБ данных в день</p>
 <p>Подключаем нужные пакеты:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb2-2"><a aria-label="2"></a><span class="fu">library</span>(data.table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb24-2"><a aria-label="2"></a><span class="fu">library</span>(data.table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -384,13 +727,13 @@
 </div>
 </section><section id="данные" class="slide level2"><h2>Данные</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb3-2"><a aria-label="2"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">store_id =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">'store1'</span>, <span class="st">'store2'</span>), <span class="at">each =</span> <span class="dv">3</span>), </span>
-<span id="cb3-3"><a aria-label="3"></a>                 <span class="at">pos_id =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">each =</span> <span class="dv">6</span>), </span>
-<span id="cb3-4"><a aria-label="4"></a>                 <span class="at">date_event =</span> <span class="fu">sample</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="fu">as_datetime</span>(<span class="st">'2024/06/30 09:00:15'</span>), </span>
-<span id="cb3-5"><a aria-label="5"></a>           <span class="fu">as_datetime</span>(<span class="st">'2024/06/30 10:00:30'</span>), <span class="at">length.out =</span> <span class="dv">200</span>), <span class="dv">12</span>), </span>
-<span id="cb3-6"><a aria-label="6"></a>                 <span class="at">event =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">'init'</span>, <span class="st">'get'</span>, <span class="st">'resp'</span>), <span class="at">times =</span> <span class="dv">2</span>)) </span>
-<span id="cb3-7"><a aria-label="7"></a><span class="fu">head</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb25-2"><a aria-label="2"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">store_id =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">'store1'</span>, <span class="st">'store2'</span>), <span class="at">each =</span> <span class="dv">3</span>), </span>
+<span id="cb25-3"><a aria-label="3"></a>                 <span class="at">pos_id =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">each =</span> <span class="dv">6</span>), </span>
+<span id="cb25-4"><a aria-label="4"></a>                 <span class="at">date_event =</span> <span class="fu">sample</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="fu">as_datetime</span>(<span class="st">'2024/06/30 09:00:15'</span>), </span>
+<span id="cb25-5"><a aria-label="5"></a>           <span class="fu">as_datetime</span>(<span class="st">'2024/06/30 10:00:30'</span>), <span class="at">length.out =</span> <span class="dv">200</span>), <span class="dv">12</span>), </span>
+<span id="cb25-6"><a aria-label="6"></a>                 <span class="at">event =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">'init'</span>, <span class="st">'get'</span>, <span class="st">'resp'</span>), <span class="at">times =</span> <span class="dv">2</span>)) </span>
+<span id="cb25-7"><a aria-label="7"></a><span class="fu">head</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  store_id pos_id          date_event event
 1   store1      1 2024-06-30 09:14:46  init
@@ -403,10 +746,10 @@
 </div>
 </section><section id="вариант-решения-простой" class="slide level2"><h2>Вариант решения (простой)</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb5-2"><a aria-label="2"></a>  <span class="fu">pivot_wider</span>(<span class="fu">c</span>(store_id, pos_id), </span>
-<span id="cb5-3"><a aria-label="3"></a>              <span class="at">names_from =</span> event, </span>
-<span id="cb5-4"><a aria-label="4"></a>              <span class="at">values_from =</span> date_event)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a aria-label="1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb27-2"><a aria-label="2"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> <span class="fu">c</span>(store_id, pos_id),</span>
+<span id="cb27-3"><a aria-label="3"></a>              <span class="at">names_from =</span> event,</span>
+<span id="cb27-4"><a aria-label="4"></a>              <span class="at">values_from =</span> date_event)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 4 × 5
   store_id pos_id init                get                 resp               
@@ -419,10 +762,10 @@
 </div>
 </section><section id="вариант-решения-простой-1" class="slide level2"><h2>Вариант решения (простой)</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" data-code-line-numbers="3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a>df <span class="sc">%&gt;%</span> </span>
-<span id="cb7-2"><a aria-label="2"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> <span class="fu">c</span>(store_id, pos_id), <span class="at">names_from =</span> event, <span class="at">values_from =</span> date_event) <span class="sc">%&gt;%</span> </span>
-<span id="cb7-3"><a aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">time_diff =</span> resp <span class="sc">-</span> init, <span class="at">.after =</span> pos_id) <span class="sc">%&gt;%</span> </span>
-<span id="cb7-4"><a aria-label="4"></a>  <span class="fu">select</span>(<span class="sc">-</span>get)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29" data-code-line-numbers="3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a aria-label="1"></a>df <span class="sc">%&gt;%</span> </span>
+<span id="cb29-2"><a aria-label="2"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> <span class="fu">c</span>(store_id, pos_id), <span class="at">names_from =</span> event, <span class="at">values_from =</span> date_event) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-3"><a aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">time_diff =</span> resp <span class="sc">-</span> init, <span class="at">.after =</span> pos_id) <span class="sc">%&gt;%</span> </span>
+<span id="cb29-4"><a aria-label="4"></a>  <span class="fu">select</span>(<span class="sc">-</span>get)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 4 × 5
   store_id pos_id time_diff      init                resp               
@@ -440,16 +783,16 @@
 <p>Избегать ненужного копирования</p>
 <p>Для анализа профиля памяти можно использовать пакет <code>bench</code>, функция <code>mark()</code></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a>bench<span class="sc">::</span><span class="fu">mark</span>({</span>
-<span id="cb9-2"><a aria-label="2"></a>  iris <span class="sc">%&gt;%</span> </span>
-<span id="cb9-3"><a aria-label="3"></a>    <span class="fu">group_by</span>(Species) <span class="sc">%&gt;%</span> </span>
-<span id="cb9-4"><a aria-label="4"></a>    <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), mean))</span>
-<span id="cb9-5"><a aria-label="5"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a aria-label="1"></a>bench<span class="sc">::</span><span class="fu">mark</span>({</span>
+<span id="cb31-2"><a aria-label="2"></a>  iris <span class="sc">%&gt;%</span> </span>
+<span id="cb31-3"><a aria-label="3"></a>    <span class="fu">group_by</span>(Species) <span class="sc">%&gt;%</span> </span>
+<span id="cb31-4"><a aria-label="4"></a>    <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), mean))</span>
+<span id="cb31-5"><a aria-label="5"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 6
   expression                             min median `itr/sec` mem_alloc `gc/sec`
   &lt;bch:expr&gt;                          &lt;bch:&gt; &lt;bch:&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;
-1 { iris %&gt;% group_by(Species) %&gt;% s… 1.04ms 1.22ms      777.     717KB     21.6</code></pre>
+1 { iris %&gt;% group_by(Species) %&gt;% s… 1.03ms  1.1ms      890.    73.9KB     19.8</code></pre>
 </div>
 </div>
 </section><section id="api-в-r" class="slide level2"><h2>API в R</h2>
@@ -463,6 +806,7 @@
 <li><p><a href="https://adv-r.hadley.nz/">Advanced R</a> - для продвинутых пользователей, которые хотят разобраться больше в устройстве языка (Hadley Wickham).</p></li>
 <li><p><a href="https://pozdniakov.github.io/tidy_stats/index.html">Анализ данных и статистика в R</a> (автор Иван Поздняков).</p></li>
 <li><p><a href="https://textbook.rintro.ru/index.html">Введение в язык программирования R</a> (автор Филипп Управителев)</p></li>
+<li><p><a href="https://experimentguide.com/">Trustworthy Online Controlled Experiments</a> — главная книга по A/B-тестам (Kohavi, Tang, Xu).</p></li>
 <li><p>Больше литературы <a href="https://t.me/stats_for_science/25">здесь</a> и <a href="https://t.me/r_in_action/61">здесь</a></p></li>
 </ul></section><section id="телеграм-каналы" class="slide level2"><h2>Телеграм-каналы</h2>
 <ul>
@@ -473,7 +817,7 @@
 </ul>
 
 
-</section>
+</section></section>
 </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">

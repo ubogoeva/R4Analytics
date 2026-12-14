@@ -309,13 +309,13 @@ s_x = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}
     Two Sample t-test
 
 data:  rnorm(100, mean = 0, sd = 1) and rnorm(100, mean = 0, sd = 1)
-t = -1.2245, df = 198, p-value = 0.2222
+t = 0.42001, df = 198, p-value = 0.6749
 alternative hypothesis: true difference in means is not equal to 0
 95 percent confidence interval:
- -0.4526324  0.1058505
+ -0.2287038  0.3524903
 sample estimates:
   mean of x   mean of y 
--0.04823391  0.12515703 </code></pre>
+-0.01595741 -0.07785062 </code></pre>
 </div>
 </div>
 <p>Однако это делать не рекомендуется, поскольку при равных дисперсиях тест Стьюдента не будет сильно отличаться от теста Велча, а при разных тест Велча точнее.</p>
@@ -385,7 +385,7 @@ df = \frac{(s_1^2/n_1 + s_2^2 / n_2)^2}{(s_1^2/n_1)^2/(n_1-1) + (s_2^2/n_2)^2/(n
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(p_values <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="co"># доля p-value, которые оказались меньше 0.05 (прокрасились) </span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 0.051</code></pre>
+<pre><code>[1] 0.032</code></pre>
 </div>
 </div>
 <p><strong>Тест Стьюдента</strong></p>
@@ -406,7 +406,7 @@ df = \frac{(s_1^2/n_1 + s_2^2 / n_2)^2}{(s_1^2/n_1)^2/(n_1-1) + (s_2^2/n_2)^2/(n
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(p_values <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="co"># доля p-value, которые оказались меньше 0.05 (прокрасились)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 0.049</code></pre>
+<pre><code>[1] 0.032</code></pre>
 </div>
 </div>
 <p>Здесь у нас вероятность ошибки первого рода для обоих тестов примерно 0.05, а также распределение p-value похоже на равномерное. Это ожидаемо и корректно, так как выборки извлекались из одинаковой генеральной совокупности, а значит, что доля ложноположительных результатов (=прокрасов) должна быть не больше заданного уровня <span class="math inline">\(\alpha = 0.05\)</span>.</p>

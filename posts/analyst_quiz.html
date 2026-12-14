@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Какой вы аналитик</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Roboto+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: мемный тест канала, собранный строго по гайду карточек @stats_for_science
+   IDEA: карточка канала, развёрнутая в страницу: хэштег, плашка с R, блоки в рамках, блок результатов
+   PICTURE: персонажи поколений в жёлтых блоках, профиль ответов столбчатой диаграммой
+   COLOUR and TYPE: #DDFFFF, текст #00334d, синий #0597ff, жёлтый #ffbb33, бирюза #00e6bf; Inter + Roboto Mono
+   LAYOUT: шапка, слева блоки, справа блок результатов с жёлтой линией, угол с хэндлом внизу справа */
+:root{color-scheme:light;--bg:#DDFFFF;--in:#F4FFFF;--ink:#00334d;--blue:#0597ff;--y:#ffbb33;--teal:#00e6bf;--axis:#ccfcf4}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 "Roboto Mono",ui-monospace,monospace;word-spacing:-2px;overflow-x:clip}
+.wrap{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 30px}
+h1,h2,h3,.tag,.en,.strip,.sh,.btn,.lab,.v,.corner a{font-family:Inter,system-ui,sans-serif;word-spacing:normal}
+.tag{font-weight:600;font-size:20px;margin:0 0 20px}
+.hd{display:grid;grid-template-columns:minmax(0,332px) minmax(0,1fr);gap:25px;align-items:center}
+.plate{position:relative;aspect-ratio:332/129;background-size:100% 100%;container-type:inline-size;display:flex;align-items:center}
+.en{position:absolute;left:34%;right:4%;font-weight:600;font-size:12cqw;line-height:1.08;color:var(--ink)}
+h1{margin:0;font-weight:700;font-size:clamp(26px,3.6vw,34px);line-height:1.12;text-transform:uppercase;color:var(--blue);text-wrap:balance}
+.intro{margin:15px 0 0}
+.hd.small{grid-template-columns:minmax(0,220px) minmax(0,1fr)}.hd.small h1{font-size:clamp(22px,2.8vw,28px)}
+.body{margin-top:30px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:30px;align-items:stretch}
+.blk{background:var(--in);border:8px solid var(--y);padding:20px 24px}
+.blk.code{border-color:var(--blue)}
+.grp{display:grid;gap:8px;background:var(--y);border:8px solid var(--y)}
+.grp>div{background:var(--in);padding:16px 18px}
+.grp.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+h3{margin:0 0 10px;font-weight:600;font-size:20px;line-height:1.25}
+.st svg,.hero svg{width:100%;height:auto;display:block}.st .bb{display:none}.hero svg{max-width:460px;margin:0 auto}
+svg text{word-spacing:normal}
+.res{display:flex;flex-direction:column}
+.strip{background:var(--teal);border-radius:4px;padding:8px 18px;font-weight:600;font-size:23px;line-height:1.3}
+.rbody{flex:1;border-left:6px solid var(--y);padding-left:20px;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.sh{align-self:flex-start;border:4px solid var(--y);border-radius:5px;padding:4px 14px;font-weight:600;font-size:20px;line-height:1.3;margin-top:10px}
+.sh.b{border-color:var(--blue)}.sh.t{border-color:var(--teal)}
+.rbody p{margin:6px 0 10px}
+.btn{appearance:none;align-self:flex-start;border:4px solid var(--teal);border-radius:5px;background:var(--teal);color:var(--ink);font-weight:600;font-size:18px;padding:11px 24px;min-height:52px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{background:var(--axis);border-color:var(--axis);color:#7aa3b3;cursor:default;transform:none}
+.btn.ghost{background:transparent;border-color:var(--blue)}
+.btn:focus-visible,.opt:focus-visible,.back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lab{font-weight:600;font-size:18px}
+.back{background:none;border:0;color:var(--ink);opacity:.7;font:400 15px "Roboto Mono",monospace;cursor:pointer;min-height:44px;padding:8px 0}
+.back:hover{opacity:1}
+.bar{height:10px;background:var(--axis);margin:10px 0 22px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.q{margin:0;font-weight:600;font-size:clamp(21px,2.8vw,25px);line-height:1.25;text-wrap:balance}
+.opts{display:grid;gap:12px;margin:22px 0}
+.opt{appearance:none;display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--in);color:var(--ink);border:4px solid var(--blue);border-radius:5px;padding:11px 16px;font:400 16px/1.5 "Roboto Mono",monospace;word-spacing:-2px;cursor:pointer;min-height:54px;transition:background .15s}
+.opt::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:7px;opacity:.3}
+.opt:hover{background:#e6f5ff}
+.opt[aria-pressed=true]{background:#d4eeff}
+.opt[aria-pressed=true]::before{opacity:1}
+code{font:italic 400 .95em "Roboto Mono",monospace;color:var(--blue);overflow-wrap:anywhere}
+.chart{position:relative;margin-top:6px}
+.row{display:grid;grid-template-columns:8.4em minmax(0,1fr) 3em;gap:12px;align-items:center;margin:12px 0}
+.row .nm{display:flex;gap:10px;align-items:center}
+.row .nm::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.row .tr{position:relative;height:24px;border-left:2px solid var(--axis)}
+.row .tr i{display:block;height:100%;background:var(--teal);min-width:2px}
+.row .tr::after{content:"";position:absolute;left:25%;top:-8px;bottom:-8px;border-left:2.5px dashed var(--y)}
+.v{font-weight:600;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.win .v{color:var(--blue)}
+.ref{display:grid;grid-template-columns:8.4em minmax(0,1fr) 3em;gap:12px;font-size:13px}
+.ref span:nth-child(2){padding-left:calc(25% - 4px)}
+.blk.code p{margin:0;font-style:italic}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.note{font-size:14px;min-height:20px;margin-top:10px}
+.corner{position:relative;height:clamp(90px,14vw,167px);background-repeat:no-repeat;background-position:right bottom;background-size:auto 100%;margin-top:10px}
+.corner a{position:absolute;right:clamp(10px,2vw,22px);bottom:clamp(6px,1vw,12px);font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}
+.corner a:hover{text-decoration:underline}
+.fade{animation:f .3s ease}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}.bar i,.btn,.opt{transition:none}}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.hd,.hd.small{grid-template-columns:minmax(0,1fr);gap:14px}.plate{max-width:300px}.hd.small .plate{max-width:200px}.actions .btn{flex:1 1 100%}.row,.ref{grid-template-columns:7.4em minmax(0,1fr) 2.8em;gap:8px}}
+@media(max-width:420px){.grp.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grp>div{padding:10px}h3{font-size:17px}}
+</style>
+<style>
+.plate{background-image:url(data:image/png;base64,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)}
+.corner{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAl0AAACnCAYAAAArFOl9AAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAD6FJREFUeJzt3ftv3fV9x/Hn+3POcWwn8QUIvhCghJpbxgI1l9GkoiW0bCORWCkrZeVWAVppRyfKNMa63tZ1LVo1qVoLXS//QP8AJFTQiZMQ8YN/2KRG/QFVKcR2Aoj+QBEF+5zPfjiO4ywhiRPb33N5PiQwyontV5AIr7w/n/P+Rs4ZSZIkrYyYnvgoxG2p6CCSJEntKA7u64npie8BE5CvKBcdSJIkqd3E9O6tpPwL4LIjP2bpkiRJWiZxcF8PafYbwD8AR08UI8LSJUmStAxiatcniPgZsOn4V+uWLkmSpLMRM5O95He+TsSx063/x9IlSZJ0hmJm4lPk+G/g4lP9XEuXJEnSEsVvf9XPmq6nCR6GHKf8hLp3uiRJkpYkDu36C7q7fgJcuJTPs3RJkiSdhjhQHaCSvk/EI2fy6ZYuSZKkU4ip3bfTlX4CXHCmX8PSJUmS9AHi1T2DlOrfIziT6daiL+SkS5Ik6YRiatddlONHwIbl+HqWLkmSpEXi9ReGmK38iIg7l++rZiddkiRJR8TUrruIyo8Jzlvur23pkiRJHS/eqA4zG88QcccKfQcnXZIkqbM1plvpWeCclfw+li5JktSR4rW9o5RqzxKxczW+3Qc+lFGSJKkdBUTMTDxCqfYbYDUKF7gcVZIkdZI4PHEJNX4KbF/t7+2kS5Iktb2F6VaN/6WAwuXKCEmS1PbitRcvpVz5GZmPF5nDSZckSWpLAalxd6v8P+T88WLDuDJCkiS1oTi0dzO59nMyNxad5QhLlyRJahtBtcx0+irwLWBN0XkWcdIlSZLaQxycuJqUfgFcV3SWE7F0SZKklhb793cx8OZTlHiKTKXoPCdUd9IlSZJaWExPXMsAPweuJRed5uQsXZIkqeXEzGQv+Z2vA08ApaLznJLvXpQkSa0mDu2+mZx/CowVnWUpLF2SJKklxIHqAJX0fYKHgSg6z9K4kV6SJLWAmN61k670LDBadJYzZemSJElNK363e4Ry/i8iPl10lrMUPgZIkiQ1nYUHVFfybwhavXABTrokSVKTiUN7N1OvPwtsKzrLMvJOlyRJag5xoNpNV3oSeJLmeoTPsrB0SZKkwsWh3TfPX5S/ougsK8M9XZIkqUBxcN85xOy/t+YaiKVwZYQkSSpAQDA1cS+JHwDnFZ1nNVi6JEnSqoqDE2MkniHYXnSWVeSkS5IkrY6Fi/KpPS/Kn4qlS5IkrbiY2r2drvQMLfa8xGUTTrokSdIKijeqw7xfeprIn6etL8qfmqVLkiQtu4DEzMRDkJ4mcn/ReYrnyghJkrTMYmbPOPX6MwTXF52lmVi6JEnSsohX9wxSrn8T+DKBz3derO6eLkmSdJYWdm6V+Q9gQ9F5mpWlS5IknbGYql5DpB8T3FR0lqbmuxclSdKZiN/+qp/urm8T6UtAqeg8rcDSJUmSTltAYnriAbq7vgsMFZ2nhTjpkiRJpydmqteR0w/Bo8QzYemSJEknFb/bPUI5f5NID4HvSjwz7umSJEkfICYnK4y+8ygVvg30FZ2n1Vm6JEnScWK6eisj6Ydkriw6S3twT5ckSVokZiauJPOfkG4rOkubsXRJkiSIQ7s3UM9fAx7Fk7AV4b9USZI6WBx+fi217i8D/wysLzpPG3PSJUlSJ5q/JP8guftbwHDReTqBpUuSpA4T07t2MhI/IDNWdJYO4qRLkqROEVO7biLS0xDbis7SiSxdkiS1uZieuJbgO0T8JeSi43QmH3gtSVL7isMTlzDHkwQPkd0kXzRLlyRJbSamJy4k8zWCLxD+v75JOOmSJKldxEz1PHJ6AvgKQXfReXQsS5ckSS0u3qiuYzZ9CdJT+IzE5lR30iVJUsuKmcleeOdhcnoKOL/oPDo5S5ckSS0mXnluDb29jxDxT2RGis6j0+C7FyVJah0xOVlh+J3P0bv2m8Albn9oLZYuSZKa3ELZGo2vk7m06Dw6I066JElqVgGJqV13MhL/BoyRHW21MkuXJElNZqFsRXyHiMuKzqNl4aRLkqRmsahsfZuIK4rOo+Vl6ZIkqWBHyxbfIGJz0Xm0Ipx0SZJUlIDE9K7bIb5FxLVF59HKsnRJkrTKjjlGxGPEDuGkS5Kk1bLoGPFfibi86DxaTdnSJUnSSlvYsxV8jYixovOoGJYuSZJWSOzf30X/m3czwr8AHy46j4oUTrokSVpucfj5tdS7H2KAJ4CNRedRc7B0SZK0TOKtl/t4770Hyd1PAsNF51ET8YHXkiSdvXj9hSHmKl8k+Hsy/UXnUXOydEmSdIbitRcvpVR+DCqPAN34aER9kLqTLkmSliymqtdA6XFK5XuAUtF51BosXZIknaaY3vVJiCeJdAuOtbQU4Z4uSZJOqrFj6w93kOIJiBuKzqPWZemSJOkE4s2965mtfYERHoe4yMGWzo57uiRJOka8UR1mNv0t8BgwWHQetQ9LlyRJQEzt2QL5q6R0N1ApOo/ajpMuSVJni5nqNnL8IxG3A+ExolaKpUuS1HHiQLWbrnRPY5lpurroPOoITrokSZ0jDr90PrW5B+lKfwdc4FRLq8nSJUlqe41lpumLBPcCPUXnUSdyT5ckqU0FJKZ33Q7pMSLdWnQeydIlSWor8/u1PkfOj0Nc7uZ4NQf3dEmS2kTMTFxJ5lHgfmA9RNGRpMUsXZKk1nXMESJsx6alJmbpkiS1nHj9hSHmKg8Aj0Jc5BGiWoGlS5LUMmJmzzj1/BVSxa3xajUeL0qSmlu8/sIQs5XPE/lBiM0EDrbUesKL9JKkJhT8ssT0hk8QpUegcgdBxetaanWWLklS05h/B+L9MPQAMER2pKU2UXc5qiSpYHGgOsCa9Ndk7gO2Fp1HWimWLknSqmuseqjeQi7dR1e6k0xv0ZmkFRVepJckraKY2nMZUb8HuB/ShwiPD9U5LF2SpBUVb73cx7vv3UHEvUR2gak6lZMuSdLyC35ZYmb4Vur8DZHvJOh1z4M6naVLkrRs4tDezdRr98LQ/ZCHnWlJR7inS5J0lmLmxYvJ5bshPwhxedF5pGZl6ZIkLVkc3HcOpdnPNNY8lD8KhFe1pJNxT5ck6TTFwX09xPs7CO6jFLeRffahtBSWLknSB1p4HE8u3UfKfwWxDvBOvLR0TrokSceLmT3j5Pp9MPRZYMh9WtLZs3RJkgCIqeo1pPQZMvcAlxSdR2ozTrokqZPNr3i4C/gska7w2FBaOZYuSeowi4rWPcBY0XmkDuGkS5LaXWM7/NBWMncCnwY2Fp1J6kCWLklqR3Gg2k0X2yDtJIbuIjNSdCap01m6JKlNxMF95xDvb4e0k650B7AecL2D1CQsXZLUwmLmxYuhfBs572wsLI2KLUtqQuHxoiS1lIDEwd3XUco7yXknlLcsvGLXkppXtnRJUtOLmcle8h+2k2MHwQ4So42C5bMOpVZi6ZKkJhSHqh8ip081plnxSYg1diyptVm6JKkJBNUyM3ETOe2AvAPSVUdekdQWPF6UpKLE4ZfOZ2725sZah7QDGPRiltS+LF2StEoaS0pHriHXdwI7gI8Q4Q14qTNE5Ox/7JK0UuJQ9UPU0m1E/nOI7RzZnSWp07zhpEuSllEc2r2BWv3jRGwDtkIab1zL8m6W1OksXZJ0FuLw82updd0E6VbgVuBaIlLRuSQ1H0uXJC1BHNzXQ7z/Z6S4hcwt0H0D/l4q6dR896IknUzMTPbC2x8hp60Qt5LyNohu775LWipLlyQtclzJIn8M0prGqzYtSWfMSZekzhZv7l3PbP2j1Os3E3EzwfXkVGm8asmStGwsXZI6Sxx+6XxqszdCbAW2AdcDXcT8uwvtWZJWiKVLUluL1/aOkuYaR4XBNuBKFhqWJK0aJ12S2kfj+YWlPyXXt0JsI/gYJUbckSWpGVi6JLWseOvlPv747g2QtkEen/84sFCyPCqU1DycdElqHfH6nk3M1hub3heOCtN8w3KaJam5WbokNaX5gnUdEeOQxwmuI9Nvt5LUksJJl6QmEK/tHaU0Nw7zBYu4EdjQKFjzZ4QeFUpqcZYuSasmIDG158NQ20LjGYXjwDglzj16POgoS1Ibyk66JK2Q2L+/i3N+P0atNk7QKFewhWCdxUpSJ4qcndlLOjvx6p5BKnObIY1Tj3EijwOXA6Wis0lSk3jbSZek0xaHn19LXnMV9biayH9CTldD3kKZDeQ0/5P8g5wknYilS9JxgmqZ18sXMVfbDHEVOTY3plfdR6dXOfB2uySdNu90SZ2u8c7B2auItJk6VxFshnQt1HsX7l45vZKks2bpkjrE8eUqNkHeQokNkBpDK++3S9JKcdIltZOjx4Jzm46dXLGFEuuOLVdOryRpNVm6pBYUr+4ZJOUxSnkM8uXkuBy4AtIVUO9yciVJTcdJl9Ss4pXn1tC3/oKjl9nZRMQmct5EmU3A/LDKZiVJrcA9XVKB4vDza5ntuZQSm8iMAWMEY+Q8BlxQdD5J0rJ519IlrbDG4lA2Ua/NT6oWTayCS3BUJUmdwNIlna2YnKxw4bsXzl9eP7ZUwWXA+qIzSpIK90dLl3QKsX9/F+e9tZHa3Cj1GDnBtOpifNyNJOnkLF2SpUqStAres3SprQXVMlMME+kiMhshb4S4CNhIYiOZC4ERvFclSVpZ77syQi2r8c6/rhFSaYjMCImNUL8I0kZyvgC4GNIwMT+lioW/NfjnDUnSKnLSpaYSB/f1kOuDlPMIuTZKjkGCEWDRP+dRYBQYKDiuJEmn631Ll1bcEorUCDBYcFxJkpZfMGvp0pLFK8+tYU3fuUT9PKJ+LnAewQaIDcD5jQIV5xMxRM7DwNqCI0uSVLQ5S1eHiwPVbkqVc6gwSJ4dJEfjr8QgmRFyjBL1QYhBYJBgkMwwXjyXJGkpLF3txAIlSVLTsnQ1i5icrDD6dj+lch81BqnX+0nRRz33EbmfHEc+9hMMAP1A36KPg3iMJ0lSs6pZupbJwmXxE0+ZuoEeoPFjx0+bumm8E8+JkyRJ7anzSle8UV1HrdRDivXMzvURqRfqveTSAOReoIdggMhrIXqps56I9Y3XYi059xO5lxw9BIME68hUiv51SZKkplZvytIVrzy3hq71vZTr6yinCrU8QC0qpLn1ED3k6CExADFfmKIPaLwWrCPnfhqTpV4ygwS9BD1k+gv+pUmSpM6Ul1y64uC+Huq1biJ6GkdpuRvmehpHZHH047HHao2PR16L+iCkbshHXzt6zLYW6FruX6kkSVKBcvDrX3cx+PthSrncuMA9VyFYB6mXnNcQ0UeOCpH7WZl7R2vJBZasYICIFr1LldeSw4J6Sjlwe/1pyt3k6Ck6hc5S0A+komOo7XkXeYn+D2q0rtlBN0QIAAAAAElFTkSuQmCC)}
+/* одна узкая колонка карточек */
+.wrap{max-width:800px}
+.cols,.cols3{grid-template-columns:minmax(0,1fr);gap:28px}
+.grp.two{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grp.two .st{padding:12px 12px 8px}.grp.two h3{font-size:18px}
+.cols3{display:grid}
+.cols3 .hero{order:1}.cols3 .res{order:2}.cols3 .mid{order:3}
+.hero svg{max-width:440px}
+.rbody .btn{margin-top:14px !important}
+@media(max-width:600px){.grp.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hd{grid-template-columns:minmax(0,260px) minmax(0,1fr)}.hd.small{grid-template-columns:minmax(0,200px) minmax(0,1fr)}
+@media(max-width:700px){.hd,.hd.small{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="app"><p class="tag">#stat_fun</p><h1>Какой вы аналитик</h1></div>
+</main>
+<div class="corner"><a href="https://t.me/stats_for_science">@stats_for_science</a></div>
+<script>
+{
+const O = (w=3) => `stroke="#00334d" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const SK = '#f6cfae';
+const desk = `<rect x="0" y="140" width="200" height="20" fill="#00e6bf"/><path d="M0 140H200" stroke="#00334d" stroke-width="3"/>`;
+const bub = (l1='', l2='') => { const n = Math.max(l1.length, l2.length), fs = n > 15 ? 9 : n > 12 ? 10 : 11; l1 = esc(l1); l2 = esc(l2); return  `<g class="bb"><rect x="104" y="6" width="94" height="40" rx="12" fill="#fff" ${O(2.5)}/><path d="M120 44 L106 60 L134 44" fill="#fff" ${O(2.5)}/><rect x="119" y="41" width="16" height="5" fill="#fff"/><text font-family="Inter,sans-serif" font-weight="800" font-size="${fs}" fill="#00334d" text-anchor="middle"><tspan x="151" y="22">${l1}</tspan><tspan x="151" y="37">${l2}</tspan></text></g>`; };
+const svg = (body) => `<svg viewBox="0 0 200 160" aria-hidden="true">${desk}${body}</svg>`;
+const mkS = B => ({
+ a: svg(`
+  <rect x="6" y="86" width="48" height="42" rx="6" fill="#eef6f6" ${O()}/>
+  <rect x="12" y="92" width="36" height="28" rx="3" fill="#0597ff"/>
+  <path d="M12 101h36M12 110h36M24 92v28M36 92v28" stroke="#fff" stroke-width="1.2" opacity=".6"/>
+  <rect x="36" y="110" width="12" height="9" fill="#ffbb33"/>
+  <rect x="24" y="128" width="12" height="12" fill="#eef6f6" ${O()}/>
+  <path d="M46 140 Q48 102 80 98 Q112 102 114 140Z" fill="#fff" ${O()}/>
+  <path d="M76 100 L84 100 L87 126 L80 134 L73 126Z" fill="#d8273b" ${O(2.5)}/>
+  <circle cx="80" cy="72" r="24" fill="${SK}" ${O()}/>
+  <path d="M59 72 Q56 58 64 52 M101 72 Q104 58 96 52" stroke="#a7b0b0" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="72" cy="65" r="2.6" fill="#00334d"/><circle cx="88" cy="65" r="2.6" fill="#00334d"/>
+  <rect x="64" y="70" width="13" height="8" rx="2" fill="none" stroke="#00334d" stroke-width="2.2"/><rect x="83" y="70" width="13" height="8" rx="2" fill="none" stroke="#00334d" stroke-width="2.2"/><path d="M77 73h6" stroke="#00334d" stroke-width="2.2"/>
+  <path d="M68 86 Q80 79 92 86 Q80 91 68 86Z" fill="#8a8f8f" stroke="#00334d" stroke-width="2"/>
+  <g transform="rotate(10 141 116)"><rect x="122" y="90" width="38" height="48" rx="3" fill="#fff" ${O()}/><path d="M128 100h26M128 107h26M128 124h26M128 131h18" stroke="#00334d" stroke-width="1.5" opacity=".4"/><rect x="127" y="112" width="28" height="7" fill="#ffbb33"/></g>
+  <circle cx="118" cy="122" r="7" fill="${SK}" ${O(2.5)}/>
+  ${bub(...B.a)}`),
+ b: svg(`
+  <g transform="rotate(-8 37 39)"><rect x="6" y="30" width="62" height="18" rx="9" fill="#d8273b" ${O(2)}/><text x="37" y="43" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="8.5" fill="#fff">Kernel died</text></g>
+  <path d="M48 140 Q50 100 80 98 Q110 100 112 140Z" fill="#3b4a49" ${O()}/>
+  <path d="M74 104v14M86 104v14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="80" cy="42" r="9" fill="#6b4a2e" ${O()}/>
+  <circle cx="80" cy="72" r="24" fill="${SK}" ${O()}/>
+  <path d="M57 68 Q58 46 80 47 Q102 46 103 68 Q92 56 80 57 Q68 56 57 68Z" fill="#6b4a2e" ${O(2.5)}/>
+  <path d="M57 74 Q60 99 80 100 Q100 99 103 74 Q96 87 80 88 Q64 87 57 74Z" fill="#6b4a2e" ${O(2.5)}/>
+  <path d="M67 70h9M84 70h9" stroke="#00334d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M67 75q4.5 3 9 0M84 75q4.5 3 9 0" stroke="#00334d" stroke-width="1.6" fill="none" opacity=".5"/>
+  <rect x="50" y="110" width="62" height="30" rx="4" fill="#dfe5e5" ${O()}/>
+  <ellipse cx="81" cy="124" rx="8" ry="10" fill="#8bbf4a" stroke="#00334d" stroke-width="2"/><circle cx="81" cy="127" r="4" fill="#6b4a2e"/>
+  <path d="M134 106h26l-3 34h-20z" fill="#fff" ${O()}/><rect x="136" y="116" width="22" height="10" fill="#0597ff"/>
+  <path d="M142 98q-4-5 0-10M152 98q-4-5 0-10" stroke="#00334d" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
+  ${bub(...B.b)}`),
+ c: svg(`
+  <g transform="rotate(-6 32 74)"><rect x="6" y="54" width="52" height="40" rx="6" fill="#fff" ${O(2.5)}/>
+   <g fill="#00334d"><rect x="11" y="59" width="9" height="5" rx="2.5"/><rect x="22" y="59" width="9" height="5" rx="2.5" opacity=".3"/><rect x="33" y="59" width="9" height="5" rx="2.5" opacity=".3"/><rect x="44" y="59" width="9" height="5" rx="2.5" opacity=".3"/></g>
+   <g fill="#00e6bf"><rect x="13" y="76" width="7" height="13"/><rect x="24" y="70" width="7" height="19"/><rect x="35" y="80" width="7" height="9"/><rect x="46" y="68" width="7" height="21"/></g></g>
+  <path d="M28 106h22l-3 34h-16z" fill="#e9d3b5" ${O()}/>
+  <rect x="32" y="114" width="6" height="6" fill="#fff" stroke="#00334d" stroke-width="1.2"/><rect x="39" y="120" width="6" height="6" fill="#fff" stroke="#00334d" stroke-width="1.2"/>
+  <path d="M42 106L47 90" stroke="#0597ff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 140 Q50 100 80 98 Q110 100 112 140Z" fill="#ffbb33" ${O()}/>
+  <circle cx="80" cy="72" r="24" fill="${SK}" ${O()}/>
+  <path d="M56 72 Q53 44 80 45 Q107 44 104 72 Q99 61 92 53 Q86 63 80 55 Q74 63 68 53 Q61 61 56 72Z" fill="#00334d"/>
+  <path d="M70 50 Q65 59 61 68" stroke="#00e6bf" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="53" y="76" width="5" height="10" rx="2.5" fill="#fff" stroke="#00334d" stroke-width="1.5"/><rect x="102" y="76" width="5" height="10" rx="2.5" fill="#fff" stroke="#00334d" stroke-width="1.5"/>
+  <circle cx="72" cy="71" r="5" fill="#fff" stroke="#00334d" stroke-width="2"/><circle cx="72" cy="67.5" r="2.2" fill="#00334d"/>
+  <circle cx="88" cy="71" r="5" fill="#fff" stroke="#00334d" stroke-width="2"/><circle cx="88" cy="67.5" r="2.2" fill="#00334d"/>
+  <path d="M74 86h12" stroke="#00334d" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="112" y="96" width="17" height="29" rx="3" fill="#00334d"/><rect x="114" y="99" width="13" height="21" rx="1.5" fill="#00e6bf"/>
+  <circle cx="120" cy="126" r="7" fill="${SK}" ${O(2.5)}/>
+  ${bub(...B.c)}`),
+ d: svg(`
+  <path d="M34 140 Q36 106 60 104 Q84 106 86 140Z" fill="#fff" ${O()}/>
+  <circle cx="60" cy="82" r="22" fill="${SK}" ${O()}/>
+  <path d="M40 78 Q38 60 60 59 Q82 60 80 78 Q76 68 68 64 L66 70 L60 63 L54 70 L52 64 Q44 68 40 78Z" fill="#c9773a" ${O(2.5)}/>
+  <path d="M35 84 Q35 52 60 52 Q85 52 85 84" fill="none" stroke="#00334d" stroke-width="5"/>
+  <rect x="29" y="76" width="11" height="19" rx="5.5" fill="#0597ff" ${O(2.5)}/><rect x="80" y="76" width="11" height="19" rx="5.5" fill="#0597ff" ${O(2.5)}/>
+  <path d="M51 82q3-4 6 0M63 82q3-4 6 0" stroke="#00334d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M54 91q6 5 12 0" stroke="#00334d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="74" y="94" width="10" height="18" rx="2" fill="#00334d" transform="rotate(-20 79 103)"/>
+  <path d="M90 100l3-5 3 10 3-14 3 12 3-6" stroke="#0597ff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M150 76v-8" stroke="#00334d" stroke-width="3"/><circle cx="150" cy="65" r="4" fill="#ffbb33" stroke="#00334d" stroke-width="2"/>
+  <rect x="134" y="104" width="32" height="24" rx="5" fill="#dfe5e5" ${O()}/>
+  <rect x="130" y="76" width="40" height="30" rx="8" fill="#0597ff" ${O()}/>
+  <rect x="137" y="82" width="26" height="17" rx="4" fill="#00334d"/>
+  <path d="M142 86l4 3-4 3M158 86l-4 3 4 3" stroke="#00e6bf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M176 78q-4 7 0 10q4-3 0-10z" fill="#9adff7" stroke="#00334d" stroke-width="1.5"/><path d="M184 90q-3 5 0 7q3-2 0-7z" fill="#9adff7" stroke="#00334d" stroke-width="1.5"/>
+  <path d="M124 124h52l4 16h-60z" fill="#fff" ${O()}/>
+  <path d="M134 118l-6 8M166 118l6 8" stroke="#00334d" stroke-width="3" stroke-linecap="round"/>
+  ${bub(...B.d)}`),
+ t: svg(`
+  <rect x="6" y="50" width="50" height="62" rx="5" fill="#fff" ${O(2.5)}/>
+  <rect x="6" y="50" width="50" height="12" rx="5" fill="#0597ff" stroke="#00334d" stroke-width="2.5"/>
+  <g fill="#ffbb33" stroke="#00334d" stroke-width="1.2"><rect x="11" y="67" width="40" height="8" rx="2"/><rect x="11" y="78" width="18" height="8" rx="2"/><rect x="32" y="78" width="19" height="8" rx="2"/><rect x="11" y="89" width="40" height="8" rx="2"/><rect x="11" y="100" width="40" height="7" rx="2"/></g>
+  <path d="M46 140 Q48 100 80 98 Q112 100 114 140Z" fill="#0597ff" ${O()}/>
+  <path d="M71 100L80 118L89 100Z" fill="#fff" stroke="#00334d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="80" cy="72" r="24" fill="${SK}" ${O()}/>
+  <path d="M57 66 Q58 46 80 47 Q102 46 103 66 Q100 56 80 56 Q60 56 57 66Z" fill="#2b3433" ${O(2.5)}/>
+  <path d="M55 76 Q55 45 80 45 Q105 45 105 76" fill="none" stroke="#00334d" stroke-width="4"/>
+  <rect x="51" y="70" width="8" height="14" rx="4" fill="#00334d"/><rect x="101" y="70" width="8" height="14" rx="4" fill="#00334d"/>
+  <path d="M56 84 Q60 96 72 94" stroke="#00334d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="73" cy="94" r="3" fill="#00334d"/>
+  <circle cx="72" cy="68" r="2.6" fill="#00334d"/><circle cx="88" cy="68" r="2.6" fill="#00334d"/>
+  <path d="M74 83q8 6 16 0" stroke="#00334d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="122" y="70" width="42" height="18" rx="9" fill="#fff" ${O(2)}/><text x="143" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9.5" fill="#00334d">синк?</text>
+  <rect x="120" y="96" width="76" height="18" rx="9" fill="#fff" ${O(2)}/><text x="158" y="109" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9.5" fill="#00334d">есть 5 минут?</text>
+  ${bub(...B.t)}`)
+});
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const KEYS = ['a','b','c','d'];
+const LET = {'а':'a','б':'b','в':'c','г':'d','поровну':'t'};
+
+function parse(txt){
+  const T = {start:{items:[]}, names:{}, q:[], bonus:{}, res:{}, qs:{}, rs:{}};
+  let sec = '', cur = null, rk = null;
+  for (let raw of txt.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('//')) continue;
+    const h = line.match(/^\[(.+)\]$/);
+    if (h) { sec = h[1].trim().toLowerCase(); continue; }
+    if (sec === 'вопросы') {
+      const qm = line.match(/^\d+[.)]\s*(.+)$/);
+      if (qm) { cur = [qm[1], []]; T.q.push(cur); continue; }
+      const om = line.match(/^([абвг])\)\s*(.+)$/i);
+      if (om && cur) cur[1][KEYS.indexOf(LET[om[1].toLowerCase()])] = om[2];
+      continue;
+    }
+    if (sec === 'результаты') {
+      const rm = line.match(/^##\s*(.+)$/);
+      if (rm) { rk = LET[rm[1].trim().toLowerCase()] || null; if (rk) T.res[rk] = {}; continue; }
+    }
+    const kv = line.match(/^([^:]+?):\s*(.*)$/);
+    if (!kv) continue;
+    const k = kv[1].trim().toLowerCase(), v = kv[2];
+    if (sec === 'стартовый экран') { if (k === 'пункт') T.start.items.push(v.split('|').map(x=>x.trim())); else T.start[k] = v; }
+    else if (sec === 'поколения') { if (LET[k]) T.names[LET[k]] = v; }
+    else if (sec === 'бонус') T.bonus[k] = v;
+    else if (sec === 'результаты' && rk) T.res[rk][k] = v;
+    else if (sec === 'экран вопроса') T.qs[k] = v;
+    else if (sec === 'экран результата') T.rs[k] = v;
+  }
+  return T;
+}
+
+const app = document.getElementById('app');
+if (window.self !== window.top) { document.body.style.minHeight = '0'; }
+let T, S, NAMES, Q, ans = [], order = [], step = 0, rYes = false, bonusPick = -1;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const top = () => { try { if (window.frameElement) window.frameElement.scrollIntoView({block:'start', behavior:'smooth'}); else window.scrollTo({top:0}); } catch(e){} };
+const fill = (s, o) => String(s || '').replace(/\{([^}]+)\}/g, (m, k) => (k in o ? o[k] : m));
+const head = (title, intro, small) => {
+  const pl = (T.start['плашка'] || 'analyst | types').split('|').map(x => esc(x.trim()));
+  return `<p class="tag">${esc(T.start['хэштег'] || '')}</p>
+  <div class="hd${small?' small':''}"><div class="plate"><span class="en">${pl.join('<br>')}</span></div>
+  <div><h1>${esc(title)}</h1>${intro?`<p class="intro">- ${md(intro)}</p>`:''}</div></div>`;
+};
+
+function intro(){
+  const st = T.start;
+  app.innerHTML = `<div class="fade">
+   ${head(st['заголовок'], st['подзаголовок'])}
+   <div class="body cols">
+    <div class="grp two">${KEYS.map(k=>`<div class="st"><h3>${esc(NAMES[k])}</h3>${S[k].replace('viewBox="0 0 200 160"','viewBox="0 24 200 136"')}</div>`).join('')}</div>
+    <div class="res">
+     <div class="strip">${esc(st['правила'])}</div>
+     <div class="rbody">
+      ${st.items.map((it,i)=>`<span class="sh${['',' b',' t'][i%3]}">${md(it[0])}</span>${it[1]?`<p>${md(it[1])}</p>`:''}`).join('')}
+      <button class="btn" id="go" style="margin-top:auto">${esc(st['кнопка'] || 'Пройти тест')}</button>
+     </div>
+    </div>
+   </div></div>`;
+  document.getElementById('go').onclick = start;
+}
+function start(){ ans = []; rYes = false; bonusPick = -1; step = 0; order = Q.map(() => shuffle([0,1,2,3])); question(); }
+
+function question(){
+  const B = T.bonus, L = T.qs;
+  const bonus = step === Q.length;
+  const q = bonus ? [B['вопрос'], [B['да'], B['нет']]] : Q[step];
+  const idx = bonus ? [0,1] : order[step];
+  let pick = bonus ? bonusPick : (ans[step] ?? -1);
+  app.innerHTML = `<div class="fade">
+   ${head(T.start['заголовок'], '', true)}
+   <div class="body blk qwrap">
+    <div class="qleft">
+     <div class="qtop"><span class="lab">${esc(bonus ? L['бонусный'] : fill(L['вопрос'], {n: step+1, 'всего': Q.length}))}</span>${step>0?`<button class="back" id="back">${esc(L['назад'])}</button>`:''}</div>
+     <div class="bar"><i style="width:${(step/(Q.length+1))*100}%"></i></div>
+     <h2 class="q">${md(q[0])}</h2>
+    </div>
+    <div class="qright">
+     <div class="opts">${idx.map(i=>`<button class="opt" data-i="${i}" aria-pressed="${pick===i}"><span>${md(q[1][i])}</span></button>`).join('')}</div>
+     <button class="btn" id="next" ${pick<0?'disabled':''}>${esc(bonus ? L['результат'] : L['дальше'])}</button>
+    </div>
+   </div></div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    pick = +b.dataset.i;
+    app.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.getElementById('next').disabled = false;
+  });
+  document.getElementById('next').onclick = () => {
+    if (pick < 0) return;
+    if (bonus) { bonusPick = pick; rYes = pick === 0; result(); }
+    else { ans[step] = pick; step++; question(); }
+    top();
+  };
+  const bk = document.getElementById('back');
+  if (bk) bk.onclick = () => { step--; question(); };
+}
+
+function result(){
+  const R = T.rs, B = T.bonus;
+  const c = [0,0,0,0]; ans.forEach(i => c[i]++);
+  const m = Math.max(...c), lead = c.map((v,i)=>v===m?i:-1).filter(i=>i>=0);
+  const key = lead.length > 1 ? 't' : KEYS[lead[0]];
+  const r = T.res[key] || {};
+  const name = r['название'] || '';
+  const rows = KEYS.map((k,i)=>`<div class="row ${c[i]===m?'win':''}"><span class="nm">${esc(NAMES[k])}</span><span class="tr"><i style="width:${c[i]/Q.length*100}%"></i></span><span class="v">${Math.round(c[i]/Q.length*100)}%</span></div>`).join('');
+  app.innerHTML = `<div class="fade">
+   ${head(fill(R['заголовок'], {'название': name}), r['подзаголовок'])}
+   <div class="body cols3">
+    <div class="blk hero" style="padding:12px 16px">${S[key]}</div>
+    <div class="mid">
+     <div class="blk"><h3>${esc(R['профиль'])}</h3><div class="chart">${rows}</div>
+      <div class="ref"><span></span><span>${esc(R['наугад'])}</span><span></span></div></div>
+     ${rYes?`<div class="blk code" style="margin-top:20px"><h3>${md(B['заголовок'])}</h3><p>${esc(B['код'])}<br><code>${esc(B['комментарий'])}</code></p></div>`:''}
+     <div class="actions"><button class="btn" id="copy">${esc(R['скопировать'])}</button><button class="btn ghost" id="again">${esc(R['ещё раз'])}</button></div>
+     <div class="note" id="note" aria-live="polite"></div>
+    </div>
+    <div class="res">
+     <div class="strip">${esc(R['блок'])}</div>
+     <div class="rbody">
+      <span class="sh">${esc(R['суперсила'])}</span><p>${md(r['суперсила'])}</p>
+      <span class="sh b">${esc(R['слабое место'])}</span><p>${md(r['слабое место'])}</p>
+      <span class="sh t">${esc(R['девиз'])}</span><p>«${md(r['девиз'])}»</p>
+     </div>
+    </div>
+   </div>
+  </div>`;
+  document.getElementById('again').onclick = () => { start(); top(); };
+  document.getElementById('copy').onclick = async () => {
+    const prof = KEYS.map((k,i)=>`${NAMES[k].toLowerCase()} ${Math.round(c[i]/Q.length*100)}%`).join(', ');
+    const txt = fill(R['текст для копирования'], {'название': name, 'профиль': prof, R: rYes ? ' ' + (R['r'] || '') : ''});
+    const note = document.getElementById('note');
+    try { await navigator.clipboard.writeText(txt); note.textContent = R['скопировано'] || ''; }
+    catch(e){ note.textContent = txt; }
+  };
+}
+
+function boot(txt){
+  T = parse(txt);
+  NAMES = Object.assign({a:'Бумер',b:'Миллениал',c:'Зумер',d:'Альфа'}, T.names);
+  Q = T.q.filter(q => q[0] && q[1].filter(Boolean).length === 4);
+  const bb = {};
+  for (const k of ['a','b','c','d','t']) bb[k] = ((T.res[k] || {})['облачко'] || '').split('|').map(x => x.trim());
+  S = mkS(bb);
+  document.title = T.start['заголовок'] || document.title;
+  intro();
+}
+const inline = document.getElementById('quiz-texts');
+if (inline && inline.textContent.trim()) boot(inline.textContent);
+else fetch('analyst_quiz_texts.txt', {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(boot).catch(() => {
+  app.innerHTML = `<div class="blk"><h3>Не получилось загрузить тексты</h3><p>Файл <code>analyst_quiz_texts.txt</code> должен лежать рядом с <code>analyst_quiz.html</code>. Открывайте тест через <code>quarto preview</code> или с сайта: если открыть HTML-файл двойным щелчком, браузер не даст ему прочитать соседний файл.</p></div>`;
+});
+}
+</script>
+</body>
+</html>
