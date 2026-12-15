@@ -11,7 +11,64 @@
 <description>Блог Елены Убогоевой по статистике и анализу данных в R</description>
 <language>ru</language>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Sun, 11 Oct 2026 22:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 08:30:23 GMT</lastBuildDate>
+<item>
+  <title>Какой вы аналитик: бумер, миллениал, зумер или альфа?</title>
+  <dc:creator>Elena U</dc:creator>
+  <link>https://ubogoeva.github.io/R4Analytics/posts/analyst_types_quiz.html</link>
+  <description><![CDATA[ 
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(97025960, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/97025960" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
+
+
+
+
+<p>Excel, pandas, дашборды или нейронки: по тому, как вы работаете, почти безошибочно видно, когда вы пришли в профессию. Десять вопросов и один бонусный, две минуты. Отвечайте как есть, а не как написали бы в резюме 😏</p>
+<div class="column-screen-inset">
+<iframe id="analyst-quiz" src="analyst_quiz.html" title="Тест: какой вы аналитик" style="width:100%;border:0;border-radius:16px;aspect-ratio:16/9;display:block" loading="lazy"></iframe>
+<p style="font-size:14px;margin-top:8px"><a href="analyst_quiz.html" target="_blank">Открыть тест на весь экран</a></p>
+<script>
+(function () {
+  var f = document.getElementById('analyst-quiz');
+  function fit() {
+    try {
+      var d = f.contentDocument;
+      if (d && d.body) { f.style.aspectRatio = 'auto'; f.style.height = d.documentElement.scrollHeight + 'px'; }
+    } catch (e) {}
+  }
+  f.addEventListener('load', function () {
+    fit();
+    try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {}
+  });
+})();
+</script>
+</div>
+<p>Делитесь результатом в комментариях в <a href="https://t.me/stats_for_science">канале</a>: кнопка «Скопировать результат» в конце теста.</p>
+
+
+
+ ]]></description>
+  <category>analytics</category>
+  <category>fun</category>
+  <guid>https://ubogoeva.github.io/R4Analytics/posts/analyst_types_quiz.html</guid>
+  <pubDate>Tue, 15 Dec 2026 08:30:23 GMT</pubDate>
+  <media:content url="https://ubogoeva.github.io/R4Analytics/posts/images/analyst_types.png" medium="image" type="image/png" height="24" width="144"/>
+</item>
 <item>
   <title>CUPED на практике: гайд на R и Python</title>
   <dc:creator>Elena U</dc:creator>

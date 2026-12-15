@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/analyst_types_quiz.html",
       "/posts/cuped_ancova.html",
       "/posts/sequential_testing_part1_history.html",
       "/posts/multiple_testing_simulation.html",

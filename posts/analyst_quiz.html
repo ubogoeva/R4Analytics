@@ -98,6 +98,8 @@ code{font:italic 400 .95em "Roboto Mono",monospace;color:var(--blue);overflow-wr
 @media(max-width:600px){.grp.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hd{grid-template-columns:minmax(0,260px) minmax(0,1fr)}.hd.small{grid-template-columns:minmax(0,200px) minmax(0,1fr)}
 @media(max-width:700px){.hd,.hd.small{grid-template-columns:minmax(0,1fr)}}
+
+.hd.noplate,.hd.small.noplate{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -242,9 +244,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const top = () => { try { if (window.frameElement) window.frameElement.scrollIntoView({block:'start', behavior:'smooth'}); else window.scrollTo({top:0}); } catch(e){} };
 const fill = (s, o) => String(s || '').replace(/\{([^}]+)\}/g, (m, k) => (k in o ? o[k] : m));
 const head = (title, intro, small) => {
-  const pl = (T.start['плашка'] || 'analyst | types').split('|').map(x => esc(x.trim()));
-  return `<p class="tag">${esc(T.start['хэштег'] || '')}</p>
-  <div class="hd${small?' small':''}"><div class="plate"><span class="en">${pl.join('<br>')}</span></div>
+  const pl = (T.start['плашка'] || '').split('|').map(x => esc(x.trim())).filter(Boolean);
+  const tg = (T.start['хэштег'] || '').trim();
+  return `${tg ? `<p class="tag">${esc(tg)}</p>` : ''}
+  <div class="hd${small?' small':''}${pl.length?'':' noplate'}">${pl.length?`<div class="plate"><span class="en">${pl.join('<br>')}</span></div>`:''}
   <div><h1>${esc(title)}</h1>${intro?`<p class="intro">- ${md(intro)}</p>`:''}</div></div>`;
 };
 
@@ -331,7 +334,7 @@ function result(){
   </div>`;
   document.getElementById('again').onclick = () => { start(); top(); };
   document.getElementById('copy').onclick = async () => {
-    const prof = KEYS.map((k,i)=>`${NAMES[k].toLowerCase()} ${Math.round(c[i]/Q.length*100)}%`).join(', ');
+    const prof = KEYS.map((k,i)=>({n: NAMES[k].toLowerCase(), v: c[i], i})).sort((x,y)=>y.v-x.v || x.i-y.i).map(o=>`${o.n} ${Math.round(o.v/Q.length*100)}%`).join(', ');
     const txt = fill(R['текст для копирования'], {'название': name, 'профиль': prof, R: rYes ? ' ' + (R['r'] || '') : ''});
     const note = document.getElementById('note');
     try { await navigator.clipboard.writeText(txt); note.textContent = R['скопировано'] || ''; }
